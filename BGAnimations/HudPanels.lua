@@ -51,22 +51,35 @@ local t = Def.ActorFrame {
                 if not IsUsingWideScreen() then
                     local IsSelectMusic = self:GetText() == "SELECTMUSIC"
                     if IsSelectMusic then self:x(-WideScale(170, 170)) end
-
                     local WidthLimit = (IsSelectMusic and 189 or 160) / self:GetZoom()
                     self:maxwidth(WidthLimit):wrapwidthpixels(WidthLimit):zoom(0.64):vertspacing(2)
                 end
             end,
+            
+            SongChosenMessageCommand=function(self) self:stoptweening():zoomy(0.6):decelerate(0.1):zoomy(0):sleep(0.1):diffusealpha(0) end,
+            SongUnchosenMessageCommand=function(self) self:stoptweening():diffusealpha(1):zoomy(0):decelerate(0.1):zoomy(0.6) end,
         },
 
         -- Stage count
         Def.BitmapText {
             Font="inter medium 25px",
             InitCommand=function(self)
-		local PosY = IsUsingWideScreen() and 74 or 74
+		        local PosY = IsUsingWideScreen() and 74 or 74
                 self:visible(Screen.String("HeaderText") == "Select Music" and true or false)
                 self:settext("Round "..string.format("%02d", GAMESTATE:GetCurrentStageIndex() + 1))
                 self:diffusealpha(0):xy(-WideScale(150, 150), 60):zoom(0.6):sleep(0.3):easeoutexpo(1):xy(-WideScale(0, 0), PosY):diffuse(Color.White)
             end,
+        },
+
+        -- Shift text
+        Def.BitmapText {
+            Font="inter extrabold 45px",
+            InitCommand=function(self)
+                self:settext("CHART SELECT")
+                self:diffuse(Color.White):strokecolor(Color.Black):diffusealpha(0):zoom(0.6):xy(IsUsingWideScreen() and -95 or -100, 45):halign(1):skewy(0.1)
+            end,
+            SongChosenMessageCommand=function(self) self:stoptweening():diffusealpha(1):zoomy(0):decelerate(0.1):zoomy(0.6) end,
+            SongUnchosenMessageCommand=function(self) self:stoptweening():zoomy(0.6):decelerate(0.1):zoomy(0):sleep(0.1):diffusealpha(0) end,
         },
 
         -- Amount of lives left
